@@ -75,7 +75,7 @@ void main() {
     expect(find.text('DAAD Study Scholarships'), findsOneWidget);
     expect(find.text('Türkiye Scholarships'), findsNothing);
 
-    await tester.tap(find.text('Germany'));
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('All countries').last);
     await tester.pumpAndSettle();
