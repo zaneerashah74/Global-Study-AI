@@ -57,6 +57,33 @@ void main() {
     expect(find.text('Tempus Public Foundation'), findsOneWidget);
   });
 
+  testWidgets('Results filters by country and funding type', (tester) async {
+    await tester.pumpWidget(const GlobalStudyAI());
+
+    await tester.ensureVisible(find.text('Explore all opportunities'));
+    await tester.tap(find.text('Explore all opportunities'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('All countries'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Germany').last);
+    await tester.pumpAndSettle();
+    expect(find.text('DAAD Study Scholarships'), findsOneWidget);
+    expect(find.text('Türkiye Scholarships'), findsNothing);
+
+    await tester.tap(find.text('Germany'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All countries').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('All funding'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fully funded').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Türkiye Scholarships'), findsOneWidget);
+    expect(find.text('DAAD Study Scholarships'), findsNothing);
+  });
+
   testWidgets('Roadmap screen shows progress and checklist', (tester) async {
     await tester.pumpWidget(const GlobalStudyAI());
 
