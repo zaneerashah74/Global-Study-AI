@@ -1,0 +1,16 @@
+BUILD AND DOWNLOAD THE ANDROID APK
+
+No Android Studio installation is required on your laptop.
+
+1. Open this repository on GitHub.
+2. Select the Actions tab.
+3. Open "Build Global Study AI Android APK".
+4. Select "Run workflow" if the workflow has not started automatically.
+5. Wait for the workflow to finish with a green successful status.
+6. Open the successful run and download "Global-Study-AI-release-apk".
+7. Extract the downloaded ZIP. The installable file is app-release.apk.
+8. Transfer the APK to your Android phone and install it.
+
+The APK does not exist until the GitHub Actions build succeeds. If the build fails, open the failed run and inspect its first error before submitting.
+
+The Assignment 2 PDF includes illustrative screen mockups, not runtime screenshots. Replace them with screenshots from the app running on an Android device/emulator if required by your instructor.
