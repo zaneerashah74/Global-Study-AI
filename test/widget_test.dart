@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:global_study_ai/main.dart';
 
 void main() {
@@ -19,13 +19,25 @@ void main() {
     await tester.tap(find.byTooltip('Study preferences'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Save preferences (demo)'));
-    await tester.tap(find.text('Save preferences (demo)'));
+    final saveButton = find.text('Save preferences (demo)');
+    await tester.scrollUntilVisible(
+      saveButton,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
     expect(find.text('Enter a valid GPA.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField), '4.5');
-    await tester.tap(find.text('Save preferences (demo)'));
+    await tester.scrollUntilVisible(
+      saveButton,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
     expect(find.text('GPA must be between 0.00 and 4.00.'), findsOneWidget);
   });
