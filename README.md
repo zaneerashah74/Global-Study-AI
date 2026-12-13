@@ -22,9 +22,7 @@ flutter run
 ```
 
 ## Android APK
-The GitHub Actions workflow creates the Android platform project on a hosted runner, runs static analysis and widget tests, captures the six Flutter screens, and builds a release APK. Open **Actions** and select the latest **Build Global Study AI Android APK** run. Download:
-- `Global-Study-AI-release-apk` — Android APK ZIP artifact (extract to get `app-release.apk`)
-- `Global-Study-AI-screen-captures` — six Flutter widget-rendered screen captures
+The GitHub Actions workflow creates the Android platform project on a hosted runner, runs static analysis and automated widget tests, and builds a release APK. Open **Actions** and select the latest **Build Global Study AI Android APK** run. Download the `Global-Study-AI-release-apk` artifact and extract it to get `app-release.apk`.
 
 ## Assignment 2 scope
 The interface uses static, hard-coded sample records and temporary in-memory interactions. It does not use a database, REST API, authentication or persistent storage. These belong to Assignment 3. Demonstration deadline fields say to check the current official call; requirements and deadlines must be verified with the official programme source.
