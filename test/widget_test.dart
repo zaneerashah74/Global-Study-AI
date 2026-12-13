@@ -60,7 +60,11 @@ void main() {
   testWidgets('Results filters by country and funding type', (tester) async {
     await tester.pumpWidget(const GlobalStudyAI());
 
-    await tester.ensureVisible(find.text('Explore all opportunities'));
+    await tester.scrollUntilVisible(
+      find.text('Explore all opportunities'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Explore all opportunities'));
     await tester.pumpAndSettle();
 

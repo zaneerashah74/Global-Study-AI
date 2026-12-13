@@ -53,7 +53,11 @@ void main() {
       tester.view.physicalSize = const Size(432, 960);
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(const GlobalStudyAI());
-      await tester.ensureVisible(find.text('Explore all opportunities'));
+      await tester.scrollUntilVisible(
+        find.text('Explore all opportunities'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Explore all opportunities'));
       await tester.pumpAndSettle();
       await expectLater(
@@ -73,7 +77,11 @@ void main() {
       tester.view.physicalSize = const Size(432, 960);
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(const GlobalStudyAI());
-      await tester.ensureVisible(find.text('Explore all opportunities'));
+      await tester.scrollUntilVisible(
+        find.text('Explore all opportunities'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Explore all opportunities'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Türkiye Scholarships').first);
@@ -95,7 +103,11 @@ void main() {
       tester.view.physicalSize = const Size(432, 960);
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(const GlobalStudyAI());
-      await tester.ensureVisible(find.text('Explore all opportunities'));
+      await tester.scrollUntilVisible(
+        find.text('Explore all opportunities'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Explore all opportunities'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Türkiye Scholarships').first);
