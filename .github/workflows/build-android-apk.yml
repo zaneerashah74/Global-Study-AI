@@ -46,6 +46,9 @@ jobs:
       - name: Run widget tests
         run: flutter test
 
+      - name: Capture all six Flutter screens
+        run: flutter test --update-goldens --dart-define=CAPTURE_SCREENSHOTS=true test/screenshots_test.dart
+
       - name: Build release APK
         run: flutter build apk --release
 
@@ -54,5 +57,13 @@ jobs:
         with:
           name: Global-Study-AI-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload screen captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: Global-Study-AI-screen-captures
+          path: test/screenshots/*.png
           if-no-files-found: error
           retention-days: 14
