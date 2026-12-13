@@ -30,7 +30,8 @@ Future<void> openFirstOpportunity(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-testWidgets(
+void main() {
+  testWidgets(
   'capture home screen',
   (tester) async {
     if (!captureScreens) return;
@@ -142,3 +143,4 @@ testWidgets(
   },
   skip: !captureScreens,
 );
+}
