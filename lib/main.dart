@@ -28,7 +28,7 @@ const sampleOpportunities = <Opportunity>[
     degree: 'Masters / PhD',
     field: 'Multiple fields',
     funding: 'Fully funded',
-    deadline: '20 February 2027',
+    deadline: 'Check current annual call',
     eligibility: 'International applicants with a strong academic record. '
         'Age and grade requirements vary by degree level.',
     description: 'A government-funded scholarship programme for international '
@@ -41,7 +41,7 @@ const sampleOpportunities = <Opportunity>[
     degree: 'Bachelors / Masters / PhD',
     field: 'Multiple fields',
     funding: 'Tuition + stipend',
-    deadline: '15 January 2027',
+    deadline: 'Check current annual call',
     eligibility: 'Applicants follow the nomination and application process '
         'specified for their home country and chosen programme.',
     description: 'A scholarship programme supporting international study at '
@@ -412,6 +412,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
   late final TextEditingController searchController;
   late String query;
   String degreeFilter = 'All';
+  String countryFilter = 'All countries';
+  String fundingFilter = 'All funding';
 
   @override
   void initState() {
@@ -438,7 +440,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
           query.trim().isEmpty || searchable.contains(query.trim().toLowerCase());
       final matchesDegree = degreeFilter == 'All' ||
           item.degree.toLowerCase().contains(degreeFilter.toLowerCase());
-      if (matchesQuery && matchesDegree) filtered.add(i);
+      final matchesCountry = countryFilter == 'All countries' ||
+          item.country == countryFilter;
+      final matchesFunding = fundingFilter == 'All funding' ||
+          item.funding == fundingFilter;
+      if (matchesQuery && matchesDegree && matchesCountry && matchesFunding) {
+        filtered.add(i);
+      }
     }
 
     return Scaffold(
@@ -455,8 +463,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ),
           ),
           const SizedBox(height: 14),
+          const FieldLabel('Degree level'),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: ['All', 'Masters', 'PhD'].map((filter) {
               return ChoiceChip(
                 label: Text(filter),
@@ -464,6 +474,25 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 onSelected: (_) => setState(() => degreeFilter = filter),
               );
             }).toList(),
+          ),
+          const SizedBox(height: 12),
+          const FieldLabel('Country'),
+          DropdownMenuField(
+            value: countryFilter,
+            options: const [
+              'All countries', 'Türkiye', 'Hungary', 'Europe', 'Germany',
+            ],
+            onChanged: (value) => setState(() => countryFilter = value),
+          ),
+          const SizedBox(height: 12),
+          const FieldLabel('Funding type'),
+          DropdownMenuField(
+            value: fundingFilter,
+            options: const [
+              'All funding', 'Fully funded', 'Tuition + stipend',
+              'Funded scholarships available', 'Scholarship support',
+            ],
+            onChanged: (value) => setState(() => fundingFilter = value),
           ),
           const SizedBox(height: 16),
           Text(
