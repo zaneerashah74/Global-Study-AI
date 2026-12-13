@@ -884,18 +884,24 @@ class OpportunityCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(Icons.public, color: AppTheme.teal),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        opportunity.country,
-                        style: const TextStyle(
-                          color: AppTheme.teal,
-                          fontWeight: FontWeight.w700,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.public, color: AppTheme.teal),
+                        const SizedBox(width: 8),
+                        Text(
+                          opportunity.country,
+                          style: const TextStyle(
+                            color: AppTheme.teal,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                     FundingChip(text: opportunity.funding),
                   ],
@@ -1059,12 +1065,17 @@ class _DropdownMenuFieldState extends State<DropdownMenuField> {
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
         value: selected,
+        isExpanded: true,
         decoration: const InputDecoration(),
         items: widget.options
             .map(
               (option) => DropdownMenuItem<String>(
                 value: option,
-                child: Text(option),
+                child: Text(
+                  option,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             )
             .toList(),
