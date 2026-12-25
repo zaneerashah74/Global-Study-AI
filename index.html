@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Global Study AI — University Recommendation Engine | Zaneera Shah</title>
+<meta name="description" content="AI-powered university recommendation demo: match your GPA, budget, field and IELTS score to universities worldwide. Demo project by Zaneera Shah.">
+<style>
+:root{
+  --navy:#07142e; --navy2:#0b1f42; --navy3:#102a57;
+  --teal:#0fb5a8; --teal2:#14d3c4; --gold:#d4af37; --gold2:#f2d06b;
+  --ink:#eaf2ff; --muted:#a9bdd8; --muted2:#7f96b8;
+  --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.085);
+  --line:rgba(255,255,255,.13); --line2:rgba(20,211,196,.35);
+  --good:#2ee6a8; --warn:#ffc24d; --bad:#ff7a90;
+  --radius:20px; --shadow:0 24px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:
+  radial-gradient(1100px 550px at 85% -10%,rgba(15,181,168,.28),transparent 60%),
+  radial-gradient(900px 500px at -10% 10%,rgba(212,175,55,.16),transparent 55%),
+  linear-gradient(180deg,var(--navy) 0%,#081a3a 45%,#061126 100%);
+  color:var(--ink);min-height:100vh;line-height:1.55}
+a{color:var(--teal2);text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+/* Header */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(7,20,46,.82);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,var(--teal),#087f8c);border:1px solid var(--line2);box-shadow:0 10px 26px rgba(15,181,168,.35)}
+.brand b{font-size:1.08rem;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase}
+.navlinks{display:flex;gap:6px;flex-wrap:wrap}
+.navlinks a{color:var(--muted);font-size:.9rem;padding:8px 13px;border-radius:999px;border:1px solid transparent}
+.navlinks a:hover{color:#fff;border-color:var(--line);background:var(--card)}
+/* Hero */
+.hero{padding:58px 0 30px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid rgba(212,175,55,.45);
+  background:rgba(212,175,55,.10);color:var(--gold2);font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.hero h1{font-size:clamp(2.1rem,5.4vw,3.7rem);line-height:1.08;margin:20px auto 14px;max-width:880px;font-weight:850;letter-spacing:-.02em}
+.hero h1 .grad{background:linear-gradient(92deg,var(--teal2),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:720px;margin:0 auto;font-size:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:900px;margin:34px auto 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 10px}
+.stat b{font-size:1.55rem;display:block;color:#fff}
+.stat b span{color:var(--gold2)}
+.stat small{color:var(--muted);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+/* Layout */
+.grid{display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start;padding:26px 0 8px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.card h2{font-size:1.22rem;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+.eyebrow{color:var(--teal2);font-size:.74rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.sticky{position:sticky;top:92px}
+/* Form */
+label{display:block;font-size:.84rem;font-weight:700;color:#d7e5fa;margin:16px 0 7px}
+label .val{float:right;color:var(--gold2);font-weight:800}
+input[type=text],input[type=number],select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(4,12,28,.65);color:#fff;font-size:.96rem;outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,181,168,.22)}
+select option{background:#0b1f42}
+input[type=range]{width:100%;accent-color:var(--teal);height:28px;cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:.78rem;color:var(--muted2);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font-weight:800;
+  padding:13px 20px;border-radius:13px;font-size:.95rem;transition:.2s;color:#04211f;
+  background:linear-gradient(92deg,var(--teal2),var(--teal));box-shadow:0 12px 28px rgba(15,181,168,.30)}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn:active{transform:translateY(0)}
+.btn.full{width:100%;margin-top:22px;padding:15px}
+.btn.gold{background:linear-gradient(92deg,var(--gold2),var(--gold));color:#2b1f02;box-shadow:0 12px 28px rgba(212,175,55,.28)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:700}
+.btn.ghost:hover{border-color:var(--line2);background:var(--card)}
+.btn.small{padding:8px 13px;font-size:.83rem;border-radius:10px}
+.btn.danger{background:rgba(255,122,144,.14);color:#ffb3c0;border:1px solid rgba(255,122,144,.4);box-shadow:none}
+.samples{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px}
+.samples p{font-size:.8rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:800;margin-bottom:10px}
+.sample-btn{display:block;width:100%;text-align:left;margin-bottom:9px;padding:12px 14px;border-radius:12px;cursor:pointer;
+  background:rgba(4,12,28,.5);border:1px solid var(--line);color:var(--ink);font-size:.9rem;transition:.2s}
+.sample-btn:hover{border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.08)}
+.sample-btn b{color:var(--gold2)}
+.sample-btn small{display:block;color:var(--muted);margin-top:2px}
+/* Results */
+.results-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.results-head h2{font-size:1.45rem}
+.results-head p{color:var(--muted);font-size:.92rem}
+.pill{display:inline-flex;padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(15,181,168,.10);
+  color:var(--teal2);font-size:.8rem;font-weight:800}
+.top-banner{border:1px solid rgba(212,175,55,.5);background:linear-gradient(100deg,rgba(212,175,55,.16),rgba(15,181,168,.12));
+  border-radius:var(--radius);padding:20px 22px;margin-bottom:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.top-banner .trophy{font-size:2.2rem}
+.top-banner h3{font-size:1.15rem}
+.top-banner p{color:var(--muted);font-size:.92rem;max-width:640px}
+.uni-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(315px,1fr));gap:16px}
+.uni{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:20px;
+  display:flex;flex-direction:column;gap:12px;transition:.2s;position:relative;overflow:hidden}
+.uni:hover{transform:translateY(-3px);border-color:var(--line2)}
+.uni.best{border-color:rgba(212,175,55,.65)}
+.uni .rank-badge{position:absolute;top:0;right:0;background:linear-gradient(92deg,var(--gold2),var(--gold));color:#2b1f02;
+  font-size:.72rem;font-weight:900;letter-spacing:.08em;padding:6px 12px;border-radius:0 0 0 12px;text-transform:uppercase}
+.uni-head{display:flex;gap:14px;align-items:center;padding-right:86px}
+.match-ring{flex:0 0 64px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:conic-gradient(var(--teal2) calc(var(--p)*1%),rgba(255,255,255,.10) 0);position:relative}
+.match-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#0a1c3c}
+.match-ring b{position:relative;font-size:.95rem;line-height:1}
+.match-ring small{position:relative;display:block;font-size:.58rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.uni h3{font-size:1.06rem;line-height:1.3}
+.uni .loc{color:var(--muted);font-size:.86rem}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.meta div{background:rgba(4,12,28,.5);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+.meta small{display:block;color:var(--muted2);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;font-weight:800}
+.meta b{font-size:.93rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.74rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.04)}
+.tag.on{border-color:var(--line2);color:var(--teal2);background:rgba(15,181,168,.12);font-weight:700}
+.breakdown{border-top:1px dashed var(--line);padding-top:12px}
+.breakdown h4{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.bar-row{display:grid;grid-template-columns:92px 1fr 44px;align-items:center;gap:9px;font-size:.79rem;color:var(--muted);margin-bottom:6px}
+.bar{height:7px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.bar-row b{color:#fff;text-align:right;font-size:.79rem}
+.why{font-size:.87rem;color:var(--muted);background:rgba(15,181,168,.07);border:1px solid rgba(15,181,168,.22);border-radius:11px;padding:11px 13px}
+.why b{color:var(--teal2)}
+.scholar{display:flex;justify-content:space-between;align-items:center;font-size:.88rem}
+.scholar .chance{font-weight:900;color:var(--gold2);font-size:1.02rem}
+.uni-actions{display:flex;gap:9px;margin-top:auto}
+.uni-actions .btn{flex:1}
+.btn.compare-on{background:linear-gradient(92deg,var(--gold2),var(--gold));color:#2b1f02;border-color:transparent}
+/* Sections */
+section.block{padding:34px 0 6px}
+.sec-head{margin-bottom:18px}
+.sec-head h2{font-size:1.5rem}
+.sec-head p{color:var(--muted);font-size:.94rem;max-width:760px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:rgba(4,12,28,.45)}
+table{width:100%;border-collapse:collapse;min-width:640px;font-size:.92rem}
+th,td{padding:13px 15px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:rgba(15,181,168,.12);color:#fff;font-size:.84rem;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+td:first-child,th:first-child{color:var(--muted);font-weight:700;white-space:nowrap}
+td .win{color:var(--gold2);font-weight:900}
+.empty{padding:34px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:2rem;display:block;margin-bottom:8px}
+/* Plan */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:15px}
+.step{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:19px;position:relative}
+.step .num{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#04211f;
+  background:linear-gradient(135deg,var(--teal2),var(--teal));margin-bottom:12px}
+.step.gold-step .num{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2b1f02}
+.step h3{font-size:1rem;margin-bottom:5px}
+.step .when{color:var(--gold2);font-size:.76rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin-bottom:8px}
+.step p,.step li{color:var(--muted);font-size:.88rem}
+.step ul{padding-left:17px;margin-top:6px}
+.step li{margin-bottom:4px}
+/* Saved */
+.saved-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:99;background:#0d2a24;color:#c9fff3;
+  border:1px solid var(--line2);padding:13px 22px;border-radius:999px;font-weight:700;font-size:.92rem;box-shadow:var(--shadow);
+  transition:.35s;opacity:0;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.disclaimer{margin:38px 0 0;border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.07);border-radius:16px;padding:18px 20px;color:#e8d9a8;font-size:.9rem}
+footer{margin-top:44px;border-top:1px solid var(--line);padding:30px 0 40px;text-align:center;color:var(--muted);font-size:.92rem}
+footer b{color:#fff}
+footer .gold{color:var(--gold2);font-weight:800}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.sticky{position:static}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.row2{grid-template-columns:1fr}.uni-head{padding-right:0}.hero{padding-top:38px}.card{padding:19px}
+  .bar-row{grid-template-columns:80px 1fr 40px}.nav{justify-content:center;text-align:center}}
+</style>
+
+<style id="zaneera-responsive-2026">
+/* Responsive layer: iPhone 8/SE (375px), iPhone 12 (390px), Android, tablet, laptop */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+body{min-width:0}
+img,video,canvas,svg{max-width:100%;height:auto}
+iframe{max-width:100%;width:100%}
+input,select,textarea,button{max-width:100%;font:inherit}
+input,select,textarea{min-width:0}
+h1,h2,h3,h4,p,li,a,span,td,th,label{overflow-wrap:break-word}
+pre,code{max-width:100%;overflow-x:auto}
+table{max-width:100%}
+.tablewrap,.table-wrap,.table-scroll,[class*="table-wrap"],[class*="table-scroll"]{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wrap,.container,.heroWrap,.nav-in{width:100%;min-width:0}
+.grid,.stats,.steps,.counters,.uni-grid,.plan-grid,.area-grid,.feature-grid,.kpis,.meta,.row2,.pwgrid{min-width:0}
+.grid>*,.stats>*,.steps>*,.counters>*,.uni-grid>*,.plan-grid>*,.area-grid>*,.feature-grid>*,.about-grid>*,.contact-grid>*,.hero-grid>*,.map-grid>*,.heroWrap>*,.featured>*,.book>*,.contact>*{min-width:0}
+.drawer,.sheet,.modal{max-width:100vw}
+@media(max-width:1024px){
+  .about-grid,.contact-grid,.hero-grid,.map-grid,.featured,.book,.contact,.heroWrap{grid-template-columns:minmax(0,1fr)!important}
+  .area-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  /* main two-pane layouts stack on tablet */
+  .global-layout,.slope-layout{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:768px){
+  body{font-size:16px;line-height:1.55}
+  h1{font-size:clamp(30px,9vw,44px)!important;line-height:1.12!important}
+  h2{font-size:clamp(24px,7vw,34px)!important;line-height:1.18!important}
+  h3{font-size:clamp(18px,5.5vw,24px)}
+  section,.hero,.featured,.book,.contact,.calc{padding-left:max(16px,5vw);padding-right:max(16px,5vw)}
+  header,nav,.nav,.topbar{flex-wrap:wrap;row-gap:10px}
+  /* stacked, scrollable nav where no hamburger exists (portfolio keeps its burger) */
+  .links{display:flex!important;flex-wrap:wrap;order:3;width:100%;gap:6px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 0 2px}
+  .links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 4px;white-space:nowrap}
+  .nav-links a,.burger{min-height:44px;min-width:44px}
+  .grid,.uni-grid,.plan-grid,.counters,.steps,.pwgrid,.row2{grid-template-columns:minmax(0,1fr)!important}
+  .stats,.kpis,.meta,.area-grid,.feature-grid,.hero-counters{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .bar-row{grid-template-columns:minmax(72px,1fr) minmax(0,2fr) 44px!important}
+  button,.btn,.cartBtn,.navBtn,input[type=submit],input[type=button]{min-height:44px}
+  input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;min-height:44px}
+  input[type=range]{min-height:32px}
+  .toolbar{flex-direction:column;align-items:stretch!important}
+  .toolbar>*{width:100%}
+  .search{flex-wrap:wrap}
+  .search input{flex:1 1 160px;width:auto!important}
+  .drawer{width:min(400px,100vw)!important}
+  .sheet{width:min(680px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px);overflow-y:auto}
+  .heroArt{font-size:clamp(64px,22vw,96px)!important}
+  .thumb{height:auto;min-height:150px}
+  iframe{min-height:260px}
+  .badges,.cats,.filters{flex-wrap:wrap}
+  .badge{flex:1 1 140px;text-align:center}
+}
+@media(max-width:480px){
+  section,.hero,.featured,.book,.contact,.calc{padding-top:28px;padding-bottom:28px}
+  .stats,.kpis,.meta,.area-grid,.feature-grid,.hero-counters{grid-template-columns:minmax(0,1fr)!important}
+  .card,.stat,.counter,.kpi,.feature,.area-card{padding:18px}
+  .logo{font-size:clamp(19px,6vw,24px)!important;overflow-wrap:anywhere}
+  header .btn,header button{padding-left:14px;padding-right:14px}
+  .btn,button{white-space:normal;text-align:center}
+  .bar-row{grid-template-columns:minmax(64px,1fr) minmax(0,1.6fr) 40px!important;font-size:.78rem!important}
+  table{font-size:13.5px}
+  th,td{padding:10px 12px}
+  #zchatPanel{width:calc(100vw - 20px)!important;right:10px!important;left:10px!important}
+  #zchatBtn{max-width:calc(100vw - 20px)}
+}
+@media(max-width:375px){
+  body{font-size:15.5px}
+  h1{font-size:29px!important}
+  h2{font-size:23px!important}
+  section,.hero,.featured,.book,.contact,.calc{padding-left:14px;padding-right:14px}
+  .card,.stat,.counter,.kpi,.feature,.area-card{padding:16px;border-radius:16px}
+  .links{gap:4px 10px;font-size:14px}
+  .drawer{padding:20px 16px}
+  input,select,textarea{padding-left:12px;padding-right:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <div class="logo">🎓</div>
+      <div><b>Global Study AI</b><small>University Recommendation Engine</small></div>
+    </div>
+    <nav class="navlinks">
+      <a href="#profile">Profile</a><a href="#results">Matches</a><a href="#compare">Compare</a>
+      <a href="#plan">Study Plan</a><a href="#saved">Saved Searches</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <span class="badge">✦ AI Demo Project</span>
+    <h1>Find your perfect university with <span class="grad">AI-powered matching</span></h1>
+    <p>Enter your GPA, budget, dream country, field of study and IELTS score. Our scoring engine ranks
+       universities worldwide, estimates your scholarship chances, and builds your step-by-step study plan.</p>
+    <div class="stats">
+      <div class="stat"><b>15</b><small>Universities</small></div>
+      <div class="stat"><b>6<span>+</span></b><small>Countries / Regions</small></div>
+      <div class="stat"><b>5</b><small>Scoring Factors</small></div>
+      <div class="stat"><b>100<span>%</span></b><small>Match Score</small></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- PROFILE FORM -->
+    <div class="card sticky" id="profile">
+      <div class="eyebrow">Step 1 · Your Profile</div>
+      <h2>Student Profile</h2>
+      <p class="sub">Tell the AI about yourself — it does the ranking for you.</p>
+      <form id="profileForm">
+        <label for="studentName">Your name (optional)</label>
+        <input type="text" id="studentName" placeholder="e.g. Ayesha Khan" autocomplete="name">
+
+        <div class="row2">
+          <div>
+            <label for="level">Study level</label>
+            <select id="level">
+              <option>Bachelor's</option><option selected>Master's</option><option>PhD</option>
+            </select>
+          </div>
+          <div>
+            <label for="field">Field of study</label>
+            <select id="field">
+              <option selected>Computer Science</option><option>Business</option><option>Engineering</option>
+              <option>Medicine</option><option>Data Science</option><option>Architecture</option>
+              <option>Psychology</option><option>Law</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="gpa">GPA / Grades <span class="val" id="gpaOut">3.40 / 4.0</span></label>
+        <input type="range" id="gpa" min="2" max="4" step="0.05" value="3.4">
+        <div class="hint">On a 4.0 scale. Approx: 85% ≈ 3.4 · 90% ≈ 3.7 · 75% ≈ 3.0</div>
+
+        <label for="budget">Budget per year (USD) <span class="val" id="budgetOut">$25,000</span></label>
+        <input type="range" id="budget" min="3000" max="80000" step="1000" value="25000">
+        <div class="hint">Tuition budget only — living costs are extra.</div>
+
+        <div class="row2">
+          <div>
+            <label for="country">Preferred country</label>
+            <select id="country">
+              <option selected>Any</option><option>USA</option><option>UK</option><option>Canada</option>
+              <option>UAE</option><option>Europe</option><option>Australia</option>
+            </select>
+          </div>
+          <div>
+            <label for="ielts">IELTS band</label>
+            <select id="ielts">
+              <option value="5.0">5.0</option><option value="5.5">5.5</option><option value="6.0">6.0</option>
+              <option value="6.5" selected>6.5</option><option value="7.0">7.0</option>
+              <option value="7.5">7.5</option><option value="8.0">8.0</option><option value="8.5">8.5</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn full">🤖 Find My Universities</button>
+      </form>
+
+      <div class="samples">
+        <p>⚡ Try a sample profile</p>
+        <button class="sample-btn" data-sample="cs"><b>💻 CS Student — Low Budget</b>
+          <small>GPA 3.4 · $18,000/yr · Any country · IELTS 6.5</small></button>
+        <button class="sample-btn" data-sample="business"><b>🇺🇸 Business Student — USA Dream</b>
+          <small>GPA 3.6 · $45,000/yr · USA · IELTS 7.0</small></button>
+        <button class="sample-btn" data-sample="medicine"><b>🩺 Medicine Student — UAE Focus</b>
+          <small>GPA 3.8 · $25,000/yr · UAE · IELTS 7.0</small></button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results">
+      <div class="results-head">
+        <div>
+          <div class="eyebrow">Step 2 · AI Recommendations</div>
+          <h2>Your Ranked Matches</h2>
+          <p id="resultsMeta">Scored on GPA fit, budget fit, country, field and English level.</p>
+        </div>
+        <span class="pill" id="comparePill">⚖️ Comparing: 0 / 3</span>
+      </div>
+      <div id="topBanner"></div>
+      <div class="uni-grid" id="resultsGrid"></div>
+    </div>
+  </div>
+
+  <!-- COMPARISON -->
+  <section class="block" id="compare">
+    <div class="sec-head">
+      <div class="eyebrow">Step 3 · Compare</div>
+      <h2>Side-by-Side Comparison</h2>
+      <p>Tap <b>“+ Compare”</b> on up to 3 university cards above to compare fees, ranking, match score and scholarship chances here. Gold ★ marks the best value in each row.</p>
+    </div>
+    <div class="table-wrap" id="compareWrap"></div>
+  </section>
+
+  <!-- STUDY PLAN -->
+  <section class="block" id="plan">
+    <div class="sec-head">
+      <div class="eyebrow">Step 4 · Your Roadmap</div>
+      <h2>AI Study Plan Generator</h2>
+      <p id="planMeta">A personalised month-by-month plan based on your profile and top match.</p>
+    </div>
+    <div style="margin-bottom:16px"><button class="btn gold" id="regenPlan">🗺️ Regenerate My Study Plan</button></div>
+    <div class="plan-grid" id="planGrid"></div>
+  </section>
+
+  <!-- SAVED SEARCHES -->
+  <section class="block" id="saved">
+    <div class="sec-head">
+      <div class="eyebrow">Simulated Database · localStorage</div>
+      <h2>Saved Searches</h2>
+      <p>Every search you run is saved in your browser (localStorage) with its timestamp and top result — like a real backend database. Load, delete or export your records anytime.</p>
+    </div>
+    <div class="saved-actions">
+      <button class="btn ghost small" id="exportBtn">⬇️ Export JSON</button>
+      <button class="btn danger small" id="clearBtn">🗑️ Clear All Records</button>
+      <span class="pill" id="savedCount">0 records</span>
+    </div>
+    <div class="table-wrap" id="savedWrap"></div>
+  </section>
+
+  <div class="disclaimer">
+    ⚠️ <b>Disclaimer:</b> This is an educational demo project. University data (rankings, tuition fees, GPA/IELTS
+    requirements and scholarship availability) is approximate and illustrative only. Always verify fees, deadlines
+    and admission requirements on the university's official website before applying.
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>🎓 <b>Global Study AI</b> — University Recommendation Engine</p>
+    <p style="margin-top:6px">Demo project by <span class="gold">Zaneera Shah</span> · Built with HTML, CSS &amp; JavaScript</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ DATASET: 15 universities ============ */
+var UNIVERSITIES = [
+  {name:"Massachusetts Institute of Technology (MIT)", country:"USA", region:"USA", city:"Cambridge, MA", ranking:1, tuition:62000, fields:["Computer Science","Engineering","Data Science","Business"], minGPA:3.9, minIELTS:7.5, scholarship:"Limited"},
+  {name:"Stanford University", country:"USA", region:"USA", city:"Stanford, CA", ranking:3, tuition:65000, fields:["Computer Science","Data Science","Engineering","Business"], minGPA:3.8, minIELTS:7.5, scholarship:"Limited"},
+  {name:"Arizona State University", country:"USA", region:"USA", city:"Tempe, AZ", ranking:179, tuition:32000, fields:["Computer Science","Business","Engineering","Data Science","Psychology"], minGPA:3.0, minIELTS:6.5, scholarship:"High"},
+  {name:"University of Texas at Dallas", country:"USA", region:"USA", city:"Richardson, TX", ranking:554, tuition:31000, fields:["Computer Science","Data Science","Business","Engineering"], minGPA:3.0, minIELTS:6.5, scholarship:"Medium"},
+  {name:"University of Oxford", country:"UK", region:"UK", city:"Oxford", ranking:2, tuition:48000, fields:["Medicine","Computer Science","Business","Law","Psychology"], minGPA:3.7, minIELTS:7.5, scholarship:"Limited"},
+  {name:"University of Manchester", country:"UK", region:"UK", city:"Manchester", ranking:34, tuition:34000, fields:["Computer Science","Business","Engineering","Medicine","Architecture"], minGPA:3.2, minIELTS:6.5, scholarship:"Medium"},
+  {name:"University of Toronto", country:"Canada", region:"Canada", city:"Toronto", ranking:21, tuition:46000, fields:["Computer Science","Medicine","Engineering","Business","Data Science"], minGPA:3.5, minIELTS:6.5, scholarship:"Medium"},
+  {name:"University of Waterloo", country:"Canada", region:"Canada", city:"Waterloo", ranking:112, tuition:38000, fields:["Computer Science","Engineering","Data Science","Architecture"], minGPA:3.3, minIELTS:6.5, scholarship:"Medium"},
+  {name:"York University", country:"Canada", region:"Canada", city:"Toronto", ranking:353, tuition:28000, fields:["Business","Computer Science","Psychology","Law"], minGPA:2.8, minIELTS:6.5, scholarship:"High"},
+  {name:"Khalifa University", country:"UAE", region:"UAE", city:"Abu Dhabi", ranking:202, tuition:22000, fields:["Engineering","Computer Science","Data Science","Medicine"], minGPA:3.0, minIELTS:6.5, scholarship:"High"},
+  {name:"University of Sharjah", country:"UAE", region:"UAE", city:"Sharjah", ranking:434, tuition:15000, fields:["Medicine","Business","Engineering","Computer Science","Architecture","Law"], minGPA:2.7, minIELTS:5.5, scholarship:"Medium"},
+  {name:"Technical University of Munich", country:"Germany", region:"Europe", city:"Munich", ranking:28, tuition:4000, fields:["Engineering","Computer Science","Data Science","Architecture"], minGPA:3.2, minIELTS:6.5, scholarship:"Medium"},
+  {name:"University of Amsterdam", country:"Netherlands", region:"Europe", city:"Amsterdam", ranking:55, tuition:18000, fields:["Business","Computer Science","Data Science","Psychology","Law"], minGPA:3.0, minIELTS:6.5, scholarship:"Medium"},
+  {name:"University of Melbourne", country:"Australia", region:"Australia", city:"Melbourne", ranking:13, tuition:42000, fields:["Medicine","Business","Engineering","Computer Science","Law"], minGPA:3.4, minIELTS:6.5, scholarship:"Medium"},
+  {name:"Monash University", country:"Australia", region:"Australia", city:"Melbourne", ranking:37, tuition:36000, fields:["Business","Engineering","Medicine","Computer Science","Psychology"], minGPA:3.0, minIELTS:6.5, scholarship:"High"}
+];
+
+var SAMPLES = {
+  cs:       {name:"Sample: CS Student",       level:"Master's",   field:"Computer Science", gpa:3.4, budget:18000, country:"Any", ielts:"6.5"},
+  business: {name:"Sample: Business Student", level:"Master's",   field:"Business",         gpa:3.6, budget:45000, country:"USA", ielts:"7.0"},
+  medicine: {name:"Sample: Medicine Student", level:"Bachelor's", field:"Medicine",         gpa:3.8, budget:25000, country:"UAE", ielts:"7.0"}
+};
+
+var STORAGE_KEY = "globalStudyAI_searches_v1";
+var compareSet = [];      /* university names, max 3 */
+var lastResults = [];     /* scored results, ranked */
+var lastProfile = null;
+
+/* ============ HELPERS ============ */
+function $(id){ return document.getElementById(id); }
+function money(n){ return "$" + Number(n).toLocaleString("en-US"); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+
+/* ============ AI SCORING ENGINE (100 points) ============ */
+/* Field 25 + Country 20 + Budget 25 + GPA 20 + English 10 */
+function scoreUniversity(u, p){
+  var fieldScore = u.fields.indexOf(p.field) !== -1 ? 25 : 5;
+
+  var countryScore = p.country === "Any" ? 16 : (u.region === p.country ? 20 : 4);
+
+  var ratio = u.tuition / p.budget, budgetScore;
+  if (ratio <= 0.7) budgetScore = 25;
+  else if (ratio <= 1.0) budgetScore = 23;
+  else if (ratio <= 1.2) budgetScore = 17;
+  else if (ratio <= 1.5) budgetScore = 11;
+  else if (ratio <= 2.0) budgetScore = 6;
+  else budgetScore = 3;
+
+  var gpaDiff = p.gpa - u.minGPA, gpaScore;
+  if (gpaDiff >= 0.3) gpaScore = 20;
+  else if (gpaDiff >= 0) gpaScore = 17;
+  else if (gpaDiff >= -0.2) gpaScore = 11;
+  else if (gpaDiff >= -0.5) gpaScore = 6;
+  else gpaScore = 2;
+
+  var ieltsDiff = p.ielts - u.minIELTS, englishScore;
+  if (ieltsDiff >= 0.5) englishScore = 10;
+  else if (ieltsDiff >= 0) englishScore = 9;
+  else if (ieltsDiff >= -0.5) englishScore = 5;
+  else englishScore = 2;
+
+  var total = fieldScore + countryScore + budgetScore + gpaScore + englishScore;
+
+  /* Scholarship chance estimate */
+  var base = u.scholarship === "High" ? 62 : (u.scholarship === "Medium" ? 42 : 22);
+  var chance = base + Math.round(gpaDiff * 45) + (ieltsDiff >= 0.5 ? 6 : 0) + (ratio > 1 ? 4 : 0);
+  chance = Math.max(4, Math.min(92, chance));
+
+  return {
+    uni: u, match: total, scholarshipChance: chance,
+    breakdown: [
+      {label:"Field match",   score:fieldScore,   max:25},
+      {label:"Budget fit",    score:budgetScore,  max:25},
+      {label:"Country match", score:countryScore, max:20},
+      {label:"GPA fit",       score:gpaScore,    max:20},
+      {label:"English fit",   score:englishScore, max:10}
+    ]
+  };
+}
+
+function whyMatched(r, p){
+  var u = r.uni, reasons = [];
+  if (u.fields.indexOf(p.field) !== -1) reasons.push("offers <b>" + esc(p.field) + "</b>");
+  if (p.country !== "Any" && u.region === p.country) reasons.push("is in your preferred region (<b>" + esc(p.country) + "</b>)");
+  if (u.tuition <= p.budget) reasons.push("tuition <b>" + money(u.tuition) + "/yr</b> fits your " + money(p.budget) + " budget");
+  else reasons.push("tuition is " + money(u.tuition - p.budget) + " over budget — a scholarship could close the gap");
+  if (p.gpa >= u.minGPA) reasons.push("your GPA <b>" + p.gpa.toFixed(2) + "</b> meets the " + u.minGPA.toFixed(1) + " requirement");
+  else reasons.push("your GPA is slightly below the " + u.minGPA.toFixed(1) + " requirement — a strong SOP can help");
+  if (p.ielts >= u.minIELTS) reasons.push("IELTS <b>" + p.ielts.toFixed(1) + "</b> meets the " + u.minIELTS.toFixed(1) + " minimum");
+  else reasons.push("you need IELTS " + u.minIELTS.toFixed(1) + " (currently " + p.ielts.toFixed(1) + ")");
+  return "Why this match: it " + reasons.join(", ") + ".";
+}
+
+/* ============ PROFILE ============ */
+function getProfile(){
+  return {
+    name: $("studentName").value.trim(),
+    level: $("level").value,
+    field: $("field").value,
+    gpa: parseFloat($("gpa").value),
+    budget: parseInt($("budget").value, 10),
+    country: $("country").value,
+    ielts: parseFloat($("ielts").value)
+  };
+}
+function applyProfile(p){
+  $("studentName").value = p.name || "";
+  $("level").value = p.level; $("field").value = p.field;
+  $("gpa").value = p.gpa; $("budget").value = p.budget;
+  $("country").value = p.country; $("ielts").value = String(p.ielts);
+  syncLabels();
+}
+function syncLabels(){
+  $("gpaOut").textContent = parseFloat($("gpa").value).toFixed(2) + " / 4.0";
+  $("budgetOut").textContent = money($("budget").value);
+}
+
+/* ============ RENDER RESULTS ============ */
+function renderResults(p){
+  lastProfile = p;
+  lastResults = UNIVERSITIES.map(function(u){ return scoreUniversity(u, p); })
+    .sort(function(a,b){ return b.match - a.match || a.uni.ranking - b.uni.ranking; });
+
+  var top = lastResults[0];
+  $("resultsMeta").textContent =
+    (p.name ? p.name + " · " : "") + p.level + " in " + p.field + " · GPA " + p.gpa.toFixed(2) +
+    " · Budget " + money(p.budget) + "/yr · " + (p.country === "Any" ? "Any country" : p.country) +
+    " · IELTS " + p.ielts.toFixed(1) + " — ranked by AI match score.";
+
+  $("topBanner").innerHTML =
+    '<div class="top-banner"><div class="trophy">🏆</div><div>' +
+    '<h3>Top Match: ' + esc(top.uni.name) + ' — ' + top.match + '%</h3>' +
+    '<p>' + esc(top.uni.city) + ', ' + esc(top.uni.country) + ' · QS-style rank #' + top.uni.ranking +
+    ' · ' + money(top.uni.tuition) + '/year · Estimated scholarship chance ' + top.scholarshipChance +
+    '%. Scroll down for your personalised study plan built around this university.</p></div></div>';
+
+  $("resultsGrid").innerHTML = lastResults.map(function(r, i){
+    var u = r.uni, inCompare = compareSet.indexOf(u.name) !== -1;
+    var bars = r.breakdown.map(function(b){
+      return '<div class="bar-row"><span>' + b.label + '</span>' +
+        '<span class="bar"><i style="width:' + Math.round(b.score / b.max * 100) + '%"></i></span>' +
+        '<b>' + b.score + '/' + b.max + '</b></div>';
+    }).join("");
+    var tags = u.fields.map(function(f){
+      return '<span class="tag' + (f === p.field ? ' on' : '') + '">' + esc(f) + '</span>';
+    }).join("");
+    return '<article class="uni' + (i === 0 ? ' best' : '') + '">' +
+      (i === 0 ? '<span class="rank-badge">★ Best Match</span>' : '') +
+      '<div class="uni-head"><div class="match-ring" style="--p:' + r.match + '"><div><b>' + r.match + '%</b><small>Match</small></div></div>' +
+      '<div><h3>' + esc(u.name) + '</h3><div class="loc">📍 ' + esc(u.city) + ', ' + esc(u.country) + '</div></div></div>' +
+      '<div class="meta">' +
+        '<div><small>QS-style Ranking</small><b>#' + u.ranking + '</b></div>' +
+        '<div><small>Tuition / Year</small><b>' + money(u.tuition) + '</b></div>' +
+        '<div><small>Min GPA</small><b>' + u.minGPA.toFixed(1) + ' / 4.0</b></div>' +
+        '<div><small>Min IELTS</small><b>' + u.minIELTS.toFixed(1) + ' band</b></div>' +
+      '</div>' +
+      '<div class="tags">' + tags + '</div>' +
+      '<div class="scholar"><span>🎁 Scholarships: <b>' + esc(u.scholarship) + '</b> availability</span>' +
+      '<span class="chance">' + r.scholarshipChance + '% chance</span></div>' +
+      '<div class="breakdown"><h4>🤖 AI Score Breakdown</h4>' + bars + '</div>' +
+      '<div class="why">' + whyMatched(r, p) + '</div>' +
+      '<div class="uni-actions"><button class="btn ghost small' + (inCompare ? ' compare-on' : '') +
+        '" data-compare="' + esc(u.name) + '">' + (inCompare ? '✓ In Comparison' : '+ Compare') + '</button></div>' +
+      '</article>';
+  }).join("");
+
+  renderCompare();
+  generatePlan();
+}
+
+/* ============ COMPARISON (max 3) ============ */
+function toggleCompare(name){
+  var idx = compareSet.indexOf(name);
+  if (idx !== -1) { compareSet.splice(idx, 1); toast("Removed from comparison."); }
+  else if (compareSet.length >= 3) { toast("⚠️ You can compare up to 3 universities. Remove one first."); return; }
+  else { compareSet.push(name); toast("⚖️ Added to comparison (" + compareSet.length + "/3)."); }
+  if (lastProfile) renderResults(lastProfile);
+}
+function renderCompare(){
+  $("comparePill").textContent = "⚖️ Comparing: " + compareSet.length + " / 3";
+  var wrap = $("compareWrap");
+  if (!compareSet.length){
+    wrap.innerHTML = '<div class="empty"><span class="big">⚖️</span>No universities selected yet.<br>Tap <b>+ Compare</b> on any match card above (up to 3).</div>';
+    return;
+  }
+  var rows = compareSet.map(function(name){
+    return lastResults.filter(function(r){ return r.uni.name === name; })[0];
+  }).filter(Boolean);
+  function bestIdx(fn, lowerBetter){
+    var bi = 0;
+    rows.forEach(function(r, i){ if (lowerBetter ? fn(r) < fn(rows[bi]) : fn(r) > fn(rows[bi])) bi = i; });
+    return rows.length > 1 ? bi : -1;
+  }
+  var defs = [
+    {label:"Location", get:function(r){ return esc(r.uni.city) + ", " + esc(r.uni.country); }},
+    {label:"QS-style Ranking", get:function(r){ return "#" + r.uni.ranking; }, val:function(r){ return r.uni.ranking; }, lower:true},
+    {label:"Tuition / Year", get:function(r){ return money(r.uni.tuition); }, val:function(r){ return r.uni.tuition; }, lower:true},
+    {label:"AI Match Score", get:function(r){ return r.match + "%"; }, val:function(r){ return r.match; }, lower:false},
+    {label:"Scholarship Availability", get:function(r){ return esc(r.uni.scholarship); }},
+    {label:"Scholarship Chance", get:function(r){ return r.scholarshipChance + "%"; }, val:function(r){ return r.scholarshipChance; }, lower:false},
+    {label:"Min GPA", get:function(r){ return r.uni.minGPA.toFixed(1); }, val:function(r){ return r.uni.minGPA; }, lower:true},
+    {label:"Min IELTS", get:function(r){ return r.uni.minIELTS.toFixed(1); }, val:function(r){ return r.uni.minIELTS; }, lower:true},
+    {label:"Fields Offered", get:function(r){ return esc(r.uni.fields.join(", ")); }}
+  ];
+  var html = "<table><thead><tr><th>Criteria</th>" +
+    rows.map(function(r){ return "<th>" + esc(r.uni.name) + "</th>"; }).join("") + "</tr></thead><tbody>";
+  defs.forEach(function(d){
+    var bi = d.val ? bestIdx(d.val, d.lower) : -1;
+    html += "<tr><td>" + d.label + "</td>" + rows.map(function(r, i){
+      return "<td>" + (i === bi ? '<span class="win">★ ' + d.get(r) + "</span>" : d.get(r)) + "</td>";
+    }).join("") + "</tr>";
+  });
+  html += '<tr><td>Action</td>' + rows.map(function(r){
+    return '<td><button class="btn danger small" data-compare="' + esc(r.uni.name) + '">Remove</button></td>';
+  }).join("") + "</tr></tbody></table>";
+  wrap.innerHTML = html;
+}
+
+/* ============ STUDY PLAN GENERATOR ============ */
+function generatePlan(){
+  if (!lastResults.length || !lastProfile) return;
+  var p = lastProfile, top = lastResults[0], u = top.uni;
+  var needsIELTS = p.ielts < u.minIELTS;
+  var overBudget = u.tuition > p.budget;
+  $("planMeta").textContent = "Personalised for " + (p.name || "you") + " — " + p.level + " in " + p.field +
+    ", targeting " + u.name + " (" + top.match + "% match, " + money(u.tuition) + "/year).";
+
+  var steps = [
+    {when:"Month 1", title:"🎯 Finalise Your Shortlist", gold:false,
+     body:"Lock in " + u.name + " as your #1 choice plus 3–4 backups from your ranked matches above.",
+     items:["Compare your top 3 universities side by side","Check official deadlines & intakes (Fall / Spring)","Confirm " + p.field + " curriculum and career outcomes"]},
+    {when:"Months 1–2", title: needsIELTS ? "📝 Improve Your IELTS" : "📝 English Test Ready", gold:needsIELTS,
+     body: needsIELTS
+       ? "Your IELTS " + p.ielts.toFixed(1) + " is below the " + u.minIELTS.toFixed(1) + " minimum — book a retake and practise daily."
+       : "Your IELTS " + p.ielts.toFixed(1) + " already meets the " + u.minIELTS.toFixed(1) + " requirement. Keep the score report safe (valid 2 years).",
+     items: needsIELTS ? ["Daily listening + speaking practice (45 min)","Weekly mock test under exam conditions","Target band " + (u.minIELTS + 0.5).toFixed(1) + " for scholarship edge"]
+                       : ["Scan & back up your IELTS test report","Check if your target also accepts Duolingo / PTE"]},
+    {when:"Months 2–3", title:"📂 Prepare Documents", gold:false,
+     body:"Gather everything admissions offices ask for — start early, attestation takes time.",
+     items:["Transcripts & degree certificates (attested)","Passport (valid 18+ months)","2 recommendation letters from teachers/employers","Statement of Purpose (SOP) — draft & refine","Updated CV / résumé"]},
+    {when:"Months 3–4", title:"💸 Funding & Scholarships", gold:overBudget,
+     body: overBudget
+       ? "Tuition " + money(u.tuition) + " is " + money(u.tuition - p.budget) + " over your budget. Your estimated scholarship chance is " + top.scholarshipChance + "% — apply aggressively."
+       : "Tuition " + money(u.tuition) + " fits your " + money(p.budget) + " budget. Still apply for scholarships — estimated chance " + top.scholarshipChance + "%.",
+     items:["Apply for university merit scholarships","Search government & external scholarships for " + u.country,"Prepare bank statement / proof of funds","Budget living costs: housing, food, insurance"]},
+    {when:"Months 4–5", title:"🚀 Submit Applications", gold:false,
+     body:"Apply to " + u.name + " and your backups before priority deadlines for the best scholarship odds.",
+     items:["Submit online application + application fee","Upload documents in the required format","Track application portal weekly","Prepare for a possible admissions interview"]},
+    {when:"Months 6–8", title:"✈️ Offer, Visa & Departure", gold:true,
+     body:"Accept your offer, pay the deposit, and start the " + u.country + " student visa process as soon as your admission letter arrives.",
+     items:["Accept offer & pay tuition deposit","Apply for student visa + medical/police checks","Book accommodation near " + u.city,"Arrange flights, forex & a local SIM/bank plan","Join student community groups before you fly"]}
+  ];
+
+  $("planGrid").innerHTML = steps.map(function(s, i){
+    return '<div class="step' + (s.gold ? ' gold-step' : '') + '"><div class="num">' + (i + 1) + '</div>' +
+      '<div class="when">' + s.when + '</div><h3>' + s.title + '</h3><p>' + esc(s.body) + '</p>' +
+      '<ul>' + s.items.map(function(it){ return "<li>" + esc(it) + "</li>"; }).join("") + '</ul></div>';
+  }).join("");
+}
+
+/* ============ SIMULATED DATABASE (localStorage) ============ */
+function loadRecords(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e){ return []; }
+}
+function storeRecords(records){ localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+
+function saveSearch(p, top){
+  var records = loadRecords();
+  records.unshift({
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    profile: p,
+    topResult: top.uni.name,
+    topMatch: top.match,
+    scholarshipChance: top.scholarshipChance
+  });
+  storeRecords(records.slice(0, 50));
+  renderSaved();
+}
+
+function renderSaved(){
+  var records = loadRecords();
+  $("savedCount").textContent = records.length + (records.length === 1 ? " record" : " records");
+  if (!records.length){
+    $("savedWrap").innerHTML = '<div class="empty"><span class="big">🗄️</span>No saved searches yet.<br>Run a search above and it will be stored here automatically.</div>';
+    return;
+  }
+  var html = "<table><thead><tr><th>Saved</th><th>Student / Profile</th><th>Top Result</th><th>Match</th><th>Actions</th></tr></thead><tbody>";
+  records.forEach(function(r){
+    var when = new Date(r.timestamp).toLocaleString();
+    var prof = (r.profile.name ? esc(r.profile.name) + " · " : "") + esc(r.profile.level) + " " + esc(r.profile.field) +
+      "<br><small>GPA " + Number(r.profile.gpa).toFixed(2) + " · " + money(r.profile.budget) + "/yr · " +
+      esc(r.profile.country) + " · IELTS " + Number(r.profile.ielts).toFixed(1) + "</small>";
+    html += "<tr><td>" + esc(when) + "</td><td>" + prof + "</td><td><b>" + esc(r.topResult) + "</b>" +
+      "<br><small>Scholarship chance " + r.scholarshipChance + "%</small></td>" +
+      '<td><span class="win">' + r.topMatch + "%</span></td>" +
+      '<td><button class="btn ghost small" data-load="' + r.id + '">Load</button> ' +
+      '<button class="btn danger small" data-delete="' + r.id + '">Delete</button></td></tr>';
+  });
+  $("savedWrap").innerHTML = html + "</tbody></table>";
+}
+
+function runSearch(save){
+  var p = getProfile();
+  renderResults(p);
+  if (save){
+    saveSearch(p, lastResults[0]);
+    toast("✅ Search saved — top match: " + lastResults[0].uni.name + " (" + lastResults[0].match + "%)");
+  }
+}
+
+/* ============ EVENTS ============ */
+$("gpa").addEventListener("input", syncLabels);
+$("budget").addEventListener("input", syncLabels);
+
+$("profileForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  runSearch(true);
+  document.getElementById("results").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+document.querySelectorAll("[data-sample]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    applyProfile(SAMPLES[btn.getAttribute("data-sample")]);
+    runSearch(true);
+    document.getElementById("results").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+});
+
+document.addEventListener("click", function(e){
+  var cmp = e.target.closest("[data-compare]");
+  if (cmp){ toggleCompare(cmp.getAttribute("data-compare")); return; }
+  var load = e.target.closest("[data-load]");
+  if (load){
+    var rec = loadRecords().filter(function(r){ return String(r.id) === load.getAttribute("data-load"); })[0];
+    if (rec){ applyProfile(rec.profile); runSearch(false); toast("📂 Saved search loaded.");
+      document.getElementById("results").scrollIntoView({behavior:"smooth", block:"start"}); }
+    return;
+  }
+  var del = e.target.closest("[data-delete]");
+  if (del){
+    storeRecords(loadRecords().filter(function(r){ return String(r.id) !== del.getAttribute("data-delete"); }));
+    renderSaved(); toast("🗑️ Record deleted.");
+  }
+});
+
+$("regenPlan").addEventListener("click", function(){
+  generatePlan(); toast("🗺️ Study plan regenerated for your top match.");
+});
+
+$("clearBtn").addEventListener("click", function(){
+  if (!loadRecords().length){ toast("No records to clear."); return; }
+  localStorage.removeItem(STORAGE_KEY);
+  renderSaved(); toast("🗑️ All saved searches cleared.");
+});
+
+$("exportBtn").addEventListener("click", function(){
+  var records = loadRecords();
+  if (!records.length){ toast("⚠️ Nothing to export yet — run a search first."); return; }
+  var blob = new Blob([JSON.stringify(records, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "global-study-ai-searches.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  toast("⬇️ Exported " + records.length + " record(s) as JSON.");
+});
+
+/* ============ INIT ============ */
+syncLabels();
+renderSaved();
+runSearch(false); /* show ranked matches immediately, without saving */
+</script>
+</body>
+</html>
